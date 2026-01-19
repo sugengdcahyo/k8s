@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: superset-config
+  namespace: superset
+data:
+  SUPERSET_SECRET_KEY: "gGxhDDNwm0PSRK+XhNC0+W1ff5S/+4XXR6kRCrRRzbs="
+  MAPBOX_API_KEY: "pk.eyJ1Ijoic3VnZW5nZGNhaHlvIiwiYSI6ImNtMmF5cmsxeTBoMncyaXF4bm9zbTF5dWQifQ.2JZNLxSEwdXLKAnHBRlFOw"
+  superset_config.py: |
+    import os
+
+    SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "dev")
+
+    FEATURE_FLAGS = {
+        "EMBEDDED_SUPERSET": True,
+        "EMBEDDED_SUPERSET_AUTH": True,
+        "DASHBOARD_NATIVE_FILTERS": True,
+        "DASHBOARD_CROSS_FILTERS": True,
+        "DASHBOARD_RBAC": True,
+    }
+
+    ENABLE_PROXY_FIX = True
+    ENABLE_JAVASCRIPT_CONTROLS = True
+
+    # Allow embedding in external applications
+    CONTENT_SECURITY_POLICY = {
+        "frame-ancestors": ["*"]
+    }
+
+    ALLOWED_IFRAME_DEST = ["*"]
+    ALLOWED_EXTENSIONS = ["*"]
+

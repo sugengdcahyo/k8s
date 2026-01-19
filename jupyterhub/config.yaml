@@ -1,0 +1,35 @@
+proxy:
+  service:
+    type: NodePort
+    nodePorts:
+      http: 30081
+
+singleuser:
+  image:
+    name: mekarsalab/ds-jupyter
+    tag: latest
+
+  defaultUrl: /lab
+
+  storage:
+    type: dynamic
+    capacity: 5Gi
+    dynamic:
+      storageClass: "standard"
+
+hub:
+  config:
+    JupyterHub:
+      authenticator_class: dummy
+
+    Authenticator:
+      admin_users:
+        - "admin"
+
+      allowed_users:
+        - "admin"
+        - "bvet"
+        - "databiota"
+
+      DummyAuthenticator:
+        password: "SprintWinter2023"

@@ -1,0 +1,192 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: superset-config
+  namespace: superset
+data:
+  SUPERSET_SECRET_KEY: "gGxhDDNwm0PSRK+XhNC0+W1ff5S/+4XXR6kRCrRRzbs="
+  MAPBOX_API_KEY: "pk.eyJ1Ijoic3VnZW5nZGNhaHlvIiwiYSI6ImNtMmF5cmsxeTBoMncyaXF4bm9zbTF5dWQifQ.2JZNLxSEwdXLKAnHBRlFOw"
+  SUPERSET_ALLOWED_IFRAME_DOMAINS: "*"
+  CORS_ALLOWED_ORIGINS: "*"
+  GUEST_TOKEN_JWT_SECRET: "IvDKFP3SlsxAwRc9rEZHufzQdJXAiY8k"
+
+  superset_config.py: |
+    import os
+
+    SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY")
+
+    SQLALCHEMY_DATABASE_URI = "postgresql+psycopg2://superset:superset@superset-postgres:5432/superset"
+
+    # =========================
+    # EMBED & IFRAME OPEN
+    # =========================
+    SUPERSET_ALLOW_EMBEDDING = True
+    SUPERSET_EMBEDDING_REQUIRES_DOMAIN_ALLOWLIST = True
+    SUPERSET_ALLOWED_IFRAME_DOMAINS =  = ["https://pantaupenyakit.com", "http://localhost:3000", "http://localhost:8080"]
+
+    FEATURE_FLAGS = {
+        "EMBEDDED_SUPERSET": True,
+        "EMBEDDED_SUPERSET_AUTH": True,
+        "ALLOW_EMBEDDING": True,
+        "DASHBOARD_NATIVE_FILTERS": True,
+        "DASHBOARD_CROSS_FILTERS": True,
+        "DASHBOARD_RBAC": True,
+        "ALERT_REPORTS": True,
+        # enable js control on maps
+        "ENABLE_JAVASCRIPT_CONTROLS": True,
+    }
+
+    GUEST_ROLE_NAME = 'embed_dashboard'
+    GUEST_TOKEN_JWT_SECRET = os.environ.get("GUEST_TOKEN_JWT_SECRET")
+    GUEST_TOKEN_JWT_AUDIENCE = "superset"
+    GUEST_TOKEN_JWT_EXP_SECONDS = 43200  # 12 hours
+
+    # Mapbox
+    MAPBOX_API_KEY = os.environ.get("MAPBOX_API_KEY")
+    MAPBOX_KEY = MAPBOX_API_KEY
+    ENABLE_MAPBOX = True
+    DECK_GL_ENABLE_CONTOUR = False
+    DECK_GL_GOOGLE_MAPS_API_KEY = None
+
+    # CORS allow all
+    CORS_OPTIONS = {
+        "supports_credentials": True,
+        "allow_headers": ["*"],
+        "expose_headers": ["*"],
+        "resources": ["*"],
+        "origins": ["https://pantaupenyakit.com", "http://localhost:3000","http://localhost:8080"],
+    }
+
+    # HTTP headers & CSP untuk iframe bebas
+    HTTP_HEADERS = {
+        "X-Frame-Options": "ALLOWALL",
+    }
+
+    TALISMAN_CONFIG = {
+      "content_security_policy": {
+          "frame-ancestors": ["https://pantaupenyakit.com", "http://localhost:3000","http://localhost:8080"],
+          "base-uri": ["'self'"],
+          "default-src": ["'self'"],
+          "img-src": ["'self'", "blob:", "data:"],
+          "worker-src": ["'self'", "blob:"],
+          "connect-src": [
+              "'self'",
+              "https://api.mapbox.com",
+              "https://events.mapbox.com",
+          ],
+          "object-src": "'none'",
+          "style-src": [
+              "'self'",
+              "'unsafe-inline'",
+          ],
+          "script-src": [
+              "'self'",
+              "'strict-dynamic'",
+              "'unsafe-eval'", 
+          ],
+      },
+      "content_security_policy_nonce_in": ["script-src"],
+      "force_https": False,
+      "session_cookie_secure": False,
+  }
+
+    TALISMAN_ENABLED = True
+    CONTENT_SECURITY_POLICY = {
+        "frame-ancestors": ["*"]
+    }
+
+    ALLOWED_IFRAME_DEST = ["*"]
+
+    ENABLE_PROXY_FIX = True
+    ENABLE_JAVASCRIPT_CONTROLS = True
+
+    PREFERRED_URL_SCHEME = "http"
+    SESSION_COOKIE_SECURE = True
+    REMEMBER_COOKIE_SECURE = True
+    SESSION_COOKIE_SAMESITE = "None"
+    
+    DEFAULT_MAP_CENTER = {"lat": -6.2, "lon": 106.8}  # Jakarta
+    DEFAULT_MAP_ZOOM = 5
+
+    # PUBLIC_ROLE_LIKE = "Gamma"
+    # Custom color schemes
+    
+    # Custom color schemes - 3 Palet Cantik untuk Level Kasus
+    EXTRA_CATEGORICAL_COLOR_SCHEMES = [
+    {
+        "id": "palet1_merah_muda",
+        "label": "Palet 1: Merah Muda (Default)",
+        "description": "Palette pink-red untuk level kasus: Sedikit (pink muda), Sedang (pink tua), Tinggi (merah)",
+        "isDefault": True,
+        "colors": [
+            "#f7cac9",  # Sedikit - Merah Muda (Light Pink)
+            "#f75270",  # Sedang - Pink Tua (Hot Pink)
+            "#dc143c",  # Tinggi - Merah (Crimson)
+        ]
+    },
+    {
+        "id": "palet2_hijau_mint",
+        "label": "Palet 2: Hijau Mint",
+        "description": "Palette hijau mint untuk level kasus: Sedikit (mint muda), Sedang (mint sedang), Tinggi (hijau tua)",
+        "isDefault": False,
+        "colors": [
+            "#d5f4e6",  # Sedikit - Mint Muda (Light Mint)
+            "#7ed6b8",  # Sedang - Mint Sedang (Medium Mint)
+            "#38a88b",  # Tinggi - Hijau Tua (Dark Teal)
+        ]
+    },
+    {
+        "id": "palet3_oranye_pastel",
+        "label": "Palet 3: Oranye Pastel",
+        "description": "Palette oranye pastel untuk level kasus: Sedikit (cream), Sedang (oranye muda), Tinggi (oranye tua)",
+        "isDefault": False,
+        "colors": [
+            "#ffebcc",  # Sedikit - Cream (Light Cream)
+            "#ffaa66",  # Sedang - Oranye Muda (Light Orange)
+            "#ff7733",  # Tinggi - Oranye Tua (Dark Orange)
+        ]
+    }
+]
+
+# Sequential color schemes for heatmaps (gradients)
+    EXTRA_SEQUENTIAL_COLOR_SCHEMES = [
+    {
+        "id": "gradient_merah_muda",
+        "label": "Gradient Merah Muda",
+        "description": "Gradient dari pink muda ke merah untuk heatmap",
+        "isDefault": True,
+        "colors": [
+            "#ffffff",  # Putih (0 kasus)
+            "#f7cac9",  # Pink Muda
+            "#f75270",  # Pink Tua
+            "#dc143c",  # Merah
+            "#8b0000",  # Merah Gelap
+        ]
+    },
+    {
+        "id": "gradient_hijau_mint",
+        "label": "Gradient Hijau Mint",
+        "description": "Gradient dari mint muda ke hijau tua untuk heatmap",
+        "isDefault": False,
+        "colors": [
+            "#ffffff",  # Putih (0 kasus)
+            "#d5f4e6",  # Mint Muda
+            "#7ed6b8",  # Mint Sedang
+            "#38a88b",  # Hijau Tua
+            "#1a5c4a",  # Hijau Gelap
+        ]
+    },
+    {
+        "id": "gradient_oranye_pastel",
+        "label": "Gradient Oranye Pastel",
+        "description": "Gradient dari cream ke oranye tua untuk heatmap",
+        "isDefault": False,
+        "colors": [
+            "#ffffff",  # Putih (0 kasus)
+            "#ffebcc",  # Cream
+            "#ffaa66",  # Oranye Muda
+            "#ff7733",  # Oranye Tua
+            "#cc3300",  # Oranye Gelap
+        ]
+    }
+]
